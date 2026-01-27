@@ -1,36 +1,19 @@
-import multer from "multer";
-import path from "path";
+import multer from 'multer';
+import { CloudinaryStorage } from 'multer-storage-cloudinary';
+import cloudinary from '../config/cloudinary.js';
 
-const storage = multer.diskStorage({
-  destination(req, file, cb) {
-    cb(null, "uploads/");
+const storage = new CloudinaryStorage({
+  cloudinary,
+  params: {
+    folder: 'user-profiles', // Cloudinary folder
+    allowed_formats: ['jpg', 'jpeg', 'png', 'gif', 'webp'],
+    transformation: [{ width: 500, height: 500, crop: 'limit' }],
   },
-  filename(req, file, cb) {
-    cb(
-      null,
-      `${req.user._id}-${Date.now()}${path.extname(file.originalname)}`
-    );
-  }
 });
 
-const fileFilter = (req, file, cb) => {
-  const allowedTypes = /jpg|jpeg|png/;
-  const ext = allowedTypes.test(
-    path.extname(file.originalname).toLowerCase()
-  );
-  const mime = allowedTypes.test(file.mimetype);
-
-  if (ext && mime) {
-    cb(null, true);
-  } else {
-    cb(new Error("Images only (jpg, jpeg, png)"));
-  }
-};
-
-const upload = multer({
+const upload = multer({ 
   storage,
-  fileFilter,
-  limits: { fileSize: 2 * 1024 * 1024 } // 2MB
+  limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit
 });
 
 export default upload;
